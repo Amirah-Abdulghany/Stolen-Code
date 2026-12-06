@@ -359,12 +359,10 @@ public class PlayerInteraction : MonoBehaviour
         if (GUI.Button(new Rect(x + 170, y + 320, 200, 45), "Back to Menu", btnStyle))
             menuState = MenuState.MainMenu;
 
-        // Testing shortcut, only shown inside the Unity Editor.
         if (Application.isEditor && GUI.Button(new Rect(x + 145, y + 375, 250, 35), "Unlock all (testing)", btnStyle))
             GameProgress.UnlockAll();
     }
 
-    // A level is playable once the level before it has been beaten (see GameProgress).
     void DrawLevelButton(Rect rect, int level, string title, GUIStyle style)
     {
         bool unlocked = GameProgress.IsUnlocked(level);
@@ -404,7 +402,6 @@ public class PlayerInteraction : MonoBehaviour
 
         if (isWin)
         {
-            // Winning shows a third button in the middle: straight on to Level 2.
             if (GUI.Button(new Rect(x + 25, y + h - 75, 175, 48), "Play Again [R]", btnStyle))
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 

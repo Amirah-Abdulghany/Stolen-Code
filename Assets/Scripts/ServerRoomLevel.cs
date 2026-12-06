@@ -1,21 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// LEVEL 2 - SERVER ROOM INFILTRATION
-//
-// The traitor slipped out through the fire exit, but he left an upload running: our
-// source code is being sent to the rival company, NovaByte. The player has 3 minutes
-// to hack 3 terminals and cut the upload before it reaches 100%.
-//
-//   * The timer IS the upload. At 00:00 the upload is complete and you lose.
-//   * A wrong answer costs a heart AND speeds the upload up (time penalty).
-//   * Hacking a terminal cuts one upload channel and wins back a few seconds.
-//   * Every terminal gives a clue that Level 3 needs.
-//
-// The room builds itself when you press Play. To change things:
-//   timings  -> the Inspector (select "Level 2 - Server Room" in the scene)
-//   layout   -> BuildRoom() and CreateTerminals()
-//   puzzles  -> UploadProcessPuzzle(), GateLogPuzzle(), UploadScriptPuzzle()
 public class ServerRoomLevel : MonoBehaviour
 {
     [Header("Timing (seconds)")]
@@ -27,7 +12,7 @@ public class ServerRoomLevel : MonoBehaviour
     [Header("Health")]
     public int maxHealth = 3;
 
-    [Header("Office props (optional - empty slots are skipped)")]
+    [Header("Office Props")]
     public GameObject officeChair;
     public GameObject pcCase;
     public GameObject plant;
@@ -37,7 +22,6 @@ public class ServerRoomLevel : MonoBehaviour
     enum Stage { Briefing, Playing, Won, Lost }
     Stage stage = Stage.Briefing;
 
-    // Everything we need to remember about one terminal.
     class Terminal
     {
         public string name;
@@ -55,16 +39,15 @@ public class ServerRoomLevel : MonoBehaviour
     int health;
     bool showNotebook;
 
-    Terminal openTerminal;      // whose puzzle is on screen right now (null = none)
+    Terminal openTerminal;
     PuzzleWindow puzzleWindow;
 
     string endTitle = "";
     string endMessage = "";
     int stoppedAtPercent;
-    int lastWarning;            // 1 = already warned at 25%, 2 = at 50%, 3 = at 75%
+    int lastWarning;
     float redFlashUntil;
 
-    // Things in the room that react to the countdown
     readonly List<Light> alarmLights = new List<Light>();
     readonly List<Renderer> leds = new List<Renderer>();
     Material ledGreen, ledBlue, ledRed, ledOff;
@@ -73,10 +56,6 @@ public class ServerRoomLevel : MonoBehaviour
     Transform progressFill;
     const float BarWidth = 5.4f;
     const float BarHeight = 2.25f;
-
-    // ==================================================================
-    // Start, Update, OnGUI
-    // ==================================================================
 
     void Start()
     {
@@ -92,12 +71,11 @@ public class ServerRoomLevel : MonoBehaviour
         timer.OnTimeUp += OnUploadComplete;
         timer.OnSecondPassed += OnSecondPassed;
 
-        PlayerLock.Freeze(); // read the briefing first
+        PlayerLock.Freeze();
     }
 
     void Update()
     {
-        // PlayerController locks the mouse when it starts, so while a window is open we keep it free.
         if (PlayerLock.IsFrozen) PlayerLock.Freeze();
 
         if (stage == Stage.Briefing && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)))
@@ -125,6 +103,7 @@ public class ServerRoomLevel : MonoBehaviour
             return;
         }
 
+        // HUD (Hearts, Timer, Objective)
         GameUI.Hearts(health, maxHealth);
         GameUI.Countdown("UPLOAD " + UploadPercent + "%   -   TIME LEFT", timer);
         GameUI.Objective(ObjectiveText());
@@ -142,10 +121,6 @@ public class ServerRoomLevel : MonoBehaviour
         else if (showNotebook)
             GameUI.Notebook("DETECTIVE NOTEBOOK", notebook);
     }
-
-    // ==================================================================
-    // The game rules
-    // ==================================================================
 
     void StartUpload()
     {
@@ -237,7 +212,7 @@ public class ServerRoomLevel : MonoBehaviour
         }
 
         GameUI.ShowToast(message + "\n-1 heart, and the upload speeds up (-" + wrongAnswerPenalty + "s)", GameUI.Red);
-        timer.RemoveTime(wrongAnswerPenalty); // can end the level if time runs out
+        timer.RemoveTime(wrongAnswerPenalty);
     }
 
     void OnUploadComplete()
@@ -279,7 +254,6 @@ public class ServerRoomLevel : MonoBehaviour
         endMessage = message;
     }
 
-    // Ticking gets more urgent near the end.
     void OnSecondPassed(int secondsLeft)
     {
         if (stage != Stage.Playing) return;
@@ -296,7 +270,6 @@ public class ServerRoomLevel : MonoBehaviour
         }
     }
 
-    // An alarm and a warning at 25%, 50% and 75%.
     void WarnAtMilestones()
     {
         int quarter = UploadPercent / 25;
@@ -334,10 +307,6 @@ public class ServerRoomLevel : MonoBehaviour
         return strength;
     }
 
-    // ==================================================================
-    // Screens
-    // ==================================================================
-
     void DrawBriefing()
     {
         string text =
@@ -373,10 +342,6 @@ public class ServerRoomLevel : MonoBehaviour
         if (choice == EndChoice.NextLevel) GameProgress.LoadLevel(3);
         if (choice == EndChoice.MainMenu) GameProgress.LoadMainMenu();
     }
-
-    // ==================================================================
-    // The puzzles (edit the text here)
-    // ==================================================================
 
     Puzzle UploadProcessPuzzle()
     {
@@ -445,10 +410,6 @@ public class ServerRoomLevel : MonoBehaviour
         return puzzle;
     }
 
-    // ==================================================================
-    // Building the room
-    // ==================================================================
-
     Transform BuildRoom()
     {
         WorldKit.SetMood(new Color(0.11f, 0.13f, 0.19f), new Color(0.02f, 0.03f, 0.06f), 0.02f);
@@ -460,14 +421,14 @@ public class ServerRoomLevel : MonoBehaviour
         Material metal = WorldKit.Paint(new Color(0.06f, 0.06f, 0.07f));
         WorldKit.Room(room, 16, 12, 3.2f, floor, walls, ceiling);
 
-        // Raised-floor tiles: thin dark lines every metre.
+        // Floor Tiles
         Material tileLine = WorldKit.Paint(new Color(0.09f, 0.09f, 0.11f));
         for (int x = -7; x <= 7; x++)
             WorldKit.Decoration("Tile line", new Vector3(x, 0.003f, 0), new Vector3(0.03f, 0.006f, 12f), tileLine, room);
         for (int z = -5; z <= 5; z++)
             WorldKit.Decoration("Tile line", new Vector3(0, 0.003f, z), new Vector3(16f, 0.006f, 0.03f), tileLine, room);
 
-        // Server racks: two rows, with a walkway in the middle (x = -1.5 .. 1.5).
+        // Server Racks (Two Rows, Walkway In The Middle)
         ledGreen = WorldKit.Glow(new Color(0.2f, 1f, 0.4f), 2.5f);
         ledBlue = WorldKit.Glow(new Color(0.3f, 0.6f, 1f), 2.5f);
         ledRed = WorldKit.Glow(new Color(1f, 0.15f, 0.1f), 2.5f);
@@ -478,14 +439,15 @@ public class ServerRoomLevel : MonoBehaviour
             foreach (float x in rackX)
                 BuildRack(room, new Vector3(x, 0, z), metal);
 
+        // Upload Screen (North Wall)
         BuildBigScreen(room, metal);
 
-        // Fire exit on the east wall - the way the traitor escaped.
+        // Fire Exit (East Wall)
         WorldKit.Box("Fire Exit Door", new Vector3(7.95f, 1.05f, 4.4f), new Vector3(0.1f, 2.1f, 1.1f), WorldKit.Paint(new Color(0.15f, 0.3f, 0.2f)), room);
         WorldKit.Decoration("Exit Sign", new Vector3(7.95f, 2.45f, 4.4f), new Vector3(0.06f, 0.25f, 0.7f), WorldKit.Glow(new Color(0.1f, 1f, 0.3f), 1.5f), room);
         WorldKit.Label("EXIT", new Vector3(7.9f, 2.45f, 4.4f), Vector3.right, 0.18f, Color.white, room);
 
-        // Lighting: dim blue work lights + red alarm lights that pulse.
+        // Lights
         Color workLight = new Color(0.6f, 0.75f, 1f);
         WorldKit.PointLight(new Vector3(0, 3f, -4f), workLight, 1.3f, 9f, room, true);
         WorldKit.PointLight(new Vector3(-5f, 3f, -3.5f), workLight, 0.9f, 7f, room, true);
@@ -494,6 +456,7 @@ public class ServerRoomLevel : MonoBehaviour
         WorldKit.PointLight(new Vector3(-5f, 3f, 4.5f), workLight, 0.9f, 7f, room, true);
         WorldKit.PointLight(new Vector3(5f, 3f, 4.5f), workLight, 0.9f, 7f, room, true);
 
+        // Alarm Lights
         Vector3[] alarmSpots = { new Vector3(-4f, 3f, 0.8f), new Vector3(4f, 3f, 0.8f), new Vector3(0, 3f, 4.5f) };
         foreach (Vector3 spot in alarmSpots)
         {
@@ -501,7 +464,7 @@ public class ServerRoomLevel : MonoBehaviour
             alarmLights.Add(WorldKit.PointLight(spot, new Color(1f, 0.1f, 0.05f), 0f, 9f, room));
         }
 
-        // Office props (only if their slots are filled in the Inspector).
+        // Office Props
         WorldKit.Prop(waterDispenser, new Vector3(-7.4f, 0, -5.2f), Vector3.right, room);
         WorldKit.Prop(trashCan, new Vector3(-6.4f, 0, -5.5f), Vector3.right, room);
         WorldKit.Prop(plant, new Vector3(7.3f, 0, -5.3f), Vector3.left, room);
@@ -514,7 +477,6 @@ public class ServerRoomLevel : MonoBehaviour
         return room;
     }
 
-    // One server rack: a tall black cabinet with blinking lights on the front (south side).
     void BuildRack(Transform room, Vector3 floorSpot, Material metal)
     {
         WorldKit.Box("Server Rack", floorSpot + new Vector3(0, 1.1f, 0), new Vector3(0.9f, 2.2f, 1f), metal, room);
@@ -535,13 +497,12 @@ public class ServerRoomLevel : MonoBehaviour
         }
     }
 
-    // The big wall screen that shows the upload progress.
     void BuildBigScreen(Transform room, Material metal)
     {
         WorldKit.Decoration("Big Screen Frame", new Vector3(0, 2.05f, 5.94f), new Vector3(6.4f, 2.0f, 0.1f), metal, room);
         WorldKit.Decoration("Big Screen", new Vector3(0, 2.05f, 5.88f), new Vector3(6.2f, 1.8f, 0.02f), WorldKit.Glow(new Color(0.08f, 0.02f, 0.02f), 1f), room);
 
-        Vector3 north = Vector3.forward; // the player reads it looking north
+        Vector3 north = Vector3.forward;
         screenStatus = WorldKit.Label("!!  UPLOAD IN PROGRESS  !!", new Vector3(0, 2.8f, 5.84f), north, 0.22f, GameUI.Red, room);
         WorldKit.Label("source_code_FINAL.zip   >>>   NovaByte Labs (185.62.11.9)", new Vector3(0, 2.52f, 5.84f), north, 0.12f, GameUI.Grey, room);
         WorldKit.Decoration("Progress Bar", new Vector3(0, BarHeight, 5.86f), new Vector3(BarWidth + 0.1f, 0.3f, 0.01f), WorldKit.Paint(new Color(0.15f, 0.02f, 0.02f)), room);
@@ -550,10 +511,8 @@ public class ServerRoomLevel : MonoBehaviour
         screenTime = WorldKit.Label("--:--", new Vector3(0, 1.5f, 5.84f), north, 0.15f, GameUI.Grey, room);
     }
 
-    // A terminal: a desk with a glowing monitor, a label above it and a puzzle inside.
     void AddTerminal(Transform room, string name, string subtitle, Vector3 floorSpot, Vector3 facing, Puzzle puzzle)
     {
-        // A holder turned so its forward (+Z) points the way the screen faces.
         Transform holder = new GameObject(name).transform;
         holder.SetParent(room, false);
         holder.position = floorSpot;
@@ -586,10 +545,6 @@ public class ServerRoomLevel : MonoBehaviour
         AddTerminal(room, "TERMINAL 3", "UPLOAD SCRIPT", new Vector3(-5f, 0, 4.8f), Vector3.back, UploadScriptPuzzle());
     }
 
-    // ==================================================================
-    // Things that move with the countdown
-    // ==================================================================
-
     void UpdateBigScreen()
     {
         if (screenPercent == null) return;
@@ -621,7 +576,7 @@ public class ServerRoomLevel : MonoBehaviour
     {
         bool panic = stage == Stage.Playing && timer.IsRunningLow;
         float speed = panic ? 10f : 3f;
-        float pulse = (Mathf.Sin(Time.time * speed) + 1f) / 2f; // goes 0 -> 1 -> 0
+        float pulse = (Mathf.Sin(Time.time * speed) + 1f) / 2f;
 
         foreach (Light light in alarmLights)
         {
@@ -637,7 +592,6 @@ public class ServerRoomLevel : MonoBehaviour
         }
     }
 
-    // Every few frames, flip a handful of LEDs on/off. More red when time is low.
     void BlinkLeds()
     {
         if (Time.time < nextBlink || leds.Count == 0) return;

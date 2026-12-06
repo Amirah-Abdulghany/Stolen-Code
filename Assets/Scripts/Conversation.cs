@@ -1,10 +1,5 @@
 using UnityEngine;
 
-// A few lines of dialogue shown one after another at the bottom of the screen.
-//
-//   conversation = new Conversation("Manager", new string[] { "Hello!", "Bye!" }, WhenDone);
-//   // in Update:  conversation.HandleInput();
-//   // in OnGUI:   conversation.Draw();
 public class Conversation
 {
     public readonly string speaker;
@@ -26,10 +21,8 @@ public class Conversation
         get { return index >= lines.Length; }
     }
 
-    // Press E, Space or Enter for the next line.
     public void HandleInput()
     {
-        // The E press that opened this conversation must not also skip its first line.
         if (Time.frameCount == openedOnFrame || IsFinished) return;
 
         if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))

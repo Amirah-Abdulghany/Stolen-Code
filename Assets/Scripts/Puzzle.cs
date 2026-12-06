@@ -1,22 +1,19 @@
 using UnityEngine;
 
-// One puzzle: either multiple choice (fill in "choices") or "type the answer" (fill in "answer").
 public class Puzzle
 {
-    public string title;            // "TERMINAL 1 - UPLOAD PROCESS"
-    public string question;         // the text, log or code the player reads
+    public string title;
+    public string question;
 
-    // Multiple choice
-    public string[] choices;        // the buttons (leave empty for a typed answer)
-    public int correctChoice;       // which button is right: 0 = first
-    public string[] wrongMessages;  // what to say for each button (same order; the right one is ignored)
+    public string[] choices;
+    public int correctChoice;
+    public string[] wrongMessages;
 
-    // Typed answer
-    public string answer;           // not case-sensitive, spaces are ignored
+    public string answer;
     public string wrongMessage;
 
-    public string hint;             // the player can buy this for some seconds
-    public string clue;             // written into the notebook when solved
+    public string hint;
+    public string clue;
 
     public bool IsTyped
     {
@@ -24,8 +21,6 @@ public class Puzzle
     }
 }
 
-// Draws a puzzle on screen and reports what the player did.
-// The level decides what that means (lose a heart, lose time, unlock something...).
 public class PuzzleWindow
 {
     public enum Result { None, Solved, Wrong, WantsHint, Closed }
@@ -53,14 +48,12 @@ public class PuzzleWindow
         HintVisible = true;
     }
 
-    // Call from OnGUI. Returns Result.None while the player is still thinking.
     public Result Draw()
     {
         Event input = Event.current;
         if (input.type == EventType.KeyDown && input.keyCode == KeyCode.Escape)
             return Result.Closed;
 
-        // ---- work out how big the window needs to be ----
         float width = Mathf.Min(860, Screen.width - 40);
         float inner = width - 50;
         float questionHeight = GameUI.TextHeight(puzzle.question, 18, inner);
@@ -86,10 +79,8 @@ public class PuzzleWindow
             y += hintHeight;
         }
 
-        // ---- the answer area ----
         Result result = puzzle.IsTyped ? DrawTypedAnswer(x, y, inner, input) : DrawChoices(x, y, inner);
 
-        // ---- bottom row ----
         float bottom = area.yMax - 55;
         if (!HintVisible && GameUI.Button(new Rect(x, bottom, 220, 38), hintButtonText, 16))
             result = Result.WantsHint;
@@ -132,8 +123,6 @@ public class PuzzleWindow
         GUI.SetNextControlName("PuzzleAnswer");
         typed = GUI.TextField(new Rect(x, y, width - 170, 46), typed, 20, box);
 
-        // Put the cursor in the box automatically, but not on the very frame the window
-        // opened: otherwise the "E" that opened the terminal gets typed into the answer.
         if (!focusedTextBox && Time.frameCount > openedOnFrame)
         {
             GUI.FocusControl("PuzzleAnswer");

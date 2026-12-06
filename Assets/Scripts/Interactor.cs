@@ -1,8 +1,5 @@
 using UnityEngine;
 
-// Lives on the player in Levels 2 and 3. Every frame it checks what is in the
-// middle of the screen; if it's an Interactable within reach, it shows "[E] ..."
-// and runs it when the player presses E.
 public class Interactor : MonoBehaviour
 {
     public float reach = 3.2f;
@@ -19,9 +16,8 @@ public class Interactor : MonoBehaviour
     void Update()
     {
         LookingAt = null;
-        if (PlayerLock.IsFrozen || eyes == null) return; // a window is open
+        if (PlayerLock.IsFrozen || eyes == null) return;
 
-        // Clicking puts the mouse back into "look around" mode (after Esc freed it).
         if (Input.GetMouseButtonDown(0))
         {
             Cursor.lockState = CursorLockMode.Locked;

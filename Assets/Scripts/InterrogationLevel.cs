@@ -1,24 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// LEVEL 3 - EXPOSING THE TRAITOR
-//
-// Security sealed the building with three senior engineers inside, and the manager called
-// back Karim, the IT admin whose account ran the upload. One of these four stole the code.
-// Their lawyer arrives in 4 minutes; after that, nobody talks.
-//
-//   1. Question all four suspects (each statement goes into the case file, [Tab]).
-//   2. Compare the statements with the evidence from Levels 1 and 2.
-//   3. At the evidence board, accuse ONE suspect and present the evidence that breaks
-//      their alibi. A wrong accusation costs a heart and 20 seconds.
-//
-// The solution (spoiler!): Youssef says he was on a video call in Meeting Room B,
-// but the Camera Archive shows Meeting Room B was empty at 23:50.
-//
-// To change things:
-//   timings          -> the Inspector (select "Level 3 - Interrogation" in the scene)
-//   story and people -> CreateCase()
-//   room layout      -> BuildRoom()
 public class InterrogationLevel : MonoBehaviour
 {
     [Header("Timing (seconds)")]
@@ -29,11 +11,11 @@ public class InterrogationLevel : MonoBehaviour
     [Header("Health")]
     public int maxHealth = 3;
 
-    [Header("People (optional - capsules are used if empty)")]
+    [Header("People")]
     public GameObject characterModel;
     public RuntimeAnimatorController idleAnimation;
 
-    [Header("Office props (optional - empty slots are skipped)")]
+    [Header("Office Props")]
     public GameObject conferenceTable;
     public GameObject officeChair;
     public GameObject plant;
@@ -45,11 +27,11 @@ public class InterrogationLevel : MonoBehaviour
         public string name;
         public string role;
         public Color tint;
-        public string[] lines;      // what they say when questioned
-        public string statement;    // short version for the case file
-        public string whyInnocent;  // shown if you wrongly accuse them (empty for the traitor)
+        public string[] lines;
+        public string statement;
+        public string whyInnocent;
         public bool questioned;
-        public bool ruledOut;       // wrongly accused once = proven innocent
+        public bool ruledOut;
         public TextMesh nameTag;
     }
 
@@ -57,7 +39,7 @@ public class InterrogationLevel : MonoBehaviour
     {
         public string name;
         public string detail;
-        public string traitorReaction; // what the traitor says if you show him this (wrong) evidence
+        public string traitorReaction;
     }
 
     enum Stage { Briefing, Playing, Confession, Won, Lost }
@@ -72,10 +54,10 @@ public class InterrogationLevel : MonoBehaviour
 
     GameTimer timer;
     int health;
-    Conversation conversation;  // dialogue on screen right now (null = none)
+    Conversation conversation;
     bool showCaseFile;
-    bool accusing;              // the accusation window is open
-    Suspect chosenSuspect;      // picked in step 1 of the accusation
+    bool accusing;
+    Suspect chosenSuspect;
     float redFlashUntil;
     string endTitle = "";
     string endMessage = "";
@@ -84,12 +66,9 @@ public class InterrogationLevel : MonoBehaviour
     TextMesh managerTag;
     Transform playerEyes;
 
-    // ==================================================================
-    // The story: who's who, what they say, and the evidence
-    // ==================================================================
-
     void CreateCase()
     {
+        // Suspects
         suspects.Add(new Suspect
         {
             name = "Karim Nabil",
@@ -152,7 +131,7 @@ public class InterrogationLevel : MonoBehaviour
             whyInnocent = "Hany is innocent. The CAMERA ARCHIVE shows him in the print room at 23:50, fixing the printer."
         });
 
-        // Evidence from Level 1 ...
+        // Evidence (Level 1)
         evidence.Add(new EvidenceItem
         {
             name = "USB Drive",
@@ -171,7 +150,8 @@ public class InterrogationLevel : MonoBehaviour
             detail = "Level 1: the code was copied BEFORE the official release, so it was an insider.",
             traitorReaction = "Youssef: \"An insider, sure. There are four of us in this room. Why me?\""
         });
-        // ... and from Level 2 (the same clues the terminals gave).
+
+        // Evidence (Level 2)
         evidence.Add(new EvidenceItem
         {
             name = "Upload Process",
@@ -193,8 +173,9 @@ public class InterrogationLevel : MonoBehaviour
             traitorReaction = ""
         });
 
-        traitor = suspects[2];   // Youssef
-        proof = evidence[5];     // the Camera Archive breaks his alibi
+        // Solution (Youssef + Camera Archive)
+        traitor = suspects[2];
+        proof = evidence[5];
 
         managerHints = new string[]
         {
@@ -203,10 +184,6 @@ public class InterrogationLevel : MonoBehaviour
             "Youssef says he was in Meeting Room B. What did the cameras see in Meeting Room B at 23:50?"
         };
     }
-
-    // ==================================================================
-    // Start, Update, OnGUI
-    // ==================================================================
 
     void Start()
     {
@@ -239,7 +216,6 @@ public class InterrogationLevel : MonoBehaviour
 
     void Update()
     {
-        // PlayerController locks the mouse when it starts, so while a window is open we keep it free.
         if (PlayerLock.IsFrozen) PlayerLock.Freeze();
 
         if (conversation != null)
@@ -265,6 +241,7 @@ public class InterrogationLevel : MonoBehaviour
             return;
         }
 
+        // HUD (Hearts, Timer, Objective)
         GameUI.Hearts(health, maxHealth);
         GameUI.Countdown("LAWYER ARRIVES IN", timer);
         GameUI.Objective(ObjectiveText());
@@ -284,10 +261,6 @@ public class InterrogationLevel : MonoBehaviour
         else if (showCaseFile)
             GameUI.Notebook("CASE FILE", CaseFileEntries());
     }
-
-    // ==================================================================
-    // The game rules
-    // ==================================================================
 
     void StartInterrogation()
     {
@@ -327,7 +300,7 @@ public class InterrogationLevel : MonoBehaviour
         if (stage != Stage.Playing) return;
 
         timer.RemoveTime(hintCost);
-        if (stage != Stage.Playing) return; // the hint used up the last seconds
+        if (stage != Stage.Playing) return;
 
         showCaseFile = false;
         PlayerLock.Freeze();
@@ -366,7 +339,6 @@ public class InterrogationLevel : MonoBehaviour
         if (stage == Stage.Playing) PlayerLock.Release();
     }
 
-    // The verdict: right person AND the evidence that proves it?
     void Accuse(Suspect suspect, EvidenceItem shown)
     {
         CloseEvidenceBoard();
@@ -402,7 +374,7 @@ public class InterrogationLevel : MonoBehaviour
         }
 
         GameUI.ShowToast(message + "\n-1 heart, -" + wrongAccusationPenalty + "s", GameUI.Red, 6f);
-        timer.RemoveTime(wrongAccusationPenalty); // can end the level if time runs out
+        timer.RemoveTime(wrongAccusationPenalty);
     }
 
     void StartConfession()
@@ -516,11 +488,6 @@ public class InterrogationLevel : MonoBehaviour
         return strength;
     }
 
-    // ==================================================================
-    // Screens
-    // ==================================================================
-
-    // Step 1: pick a suspect. Step 2: pick the evidence. Then Accuse() decides.
     void DrawAccusation()
     {
         Event input = Event.current;
@@ -595,21 +562,17 @@ public class InterrogationLevel : MonoBehaviour
         if (choice == EndChoice.MainMenu) GameProgress.LoadMainMenu();
     }
 
-    // ==================================================================
-    // Building the room
-    // ==================================================================
-
     void BuildRoom()
     {
         WorldKit.SetMood(new Color(0.36f, 0.34f, 0.32f), Color.black, 0f);
 
         Transform room = new GameObject("Meeting Room").transform;
         WorldKit.Room(room, 14, 10, 3f,
-            WorldKit.Paint(new Color(0.42f, 0.3f, 0.2f)),    // wooden floor
-            WorldKit.Paint(new Color(0.78f, 0.76f, 0.72f)),  // walls
-            WorldKit.Paint(new Color(0.9f, 0.9f, 0.9f)));    // ceiling
+            WorldKit.Paint(new Color(0.42f, 0.3f, 0.2f)),
+            WorldKit.Paint(new Color(0.78f, 0.76f, 0.72f)),
+            WorldKit.Paint(new Color(0.9f, 0.9f, 0.9f)));
 
-        // Night-time windows behind the suspects, and the "lawyer clock" above them.
+        // Windows And Wall Clock (North Wall)
         Material night = WorldKit.Glow(new Color(0.06f, 0.1f, 0.25f), 1f);
         Material frame = WorldKit.Paint(new Color(0.2f, 0.2f, 0.22f));
         float[] windowX = { -4.5f, 0f, 4.5f };
@@ -620,7 +583,7 @@ public class InterrogationLevel : MonoBehaviour
         }
         wallClock = WorldKit.Label("LAWYER ETA  " + GameTimer.Format(timeLimit), new Vector3(0, 2.62f, 4.9f), Vector3.forward, 0.2f, GameUI.Red, room);
 
-        // Conference table (a simple box table if the prefab slot is empty) and chairs.
+        // Conference Table
         Vector3 tableSpot = new Vector3(0, 0, -0.3f);
         if (WorldKit.Prop(conferenceTable, tableSpot, Vector3.right, room) == null)
         {
@@ -641,7 +604,7 @@ public class InterrogationLevel : MonoBehaviour
 
         BuildEvidenceBoard(room);
 
-        // The four suspects stand in a row in front of the windows, facing the player.
+        // Suspects (In Front Of The Windows)
         float[] suspectX = { -3.6f, -1.2f, 1.2f, 3.6f };
         for (int i = 0; i < suspects.Count; i++)
         {
@@ -657,7 +620,7 @@ public class InterrogationLevel : MonoBehaviour
             UpdateNameTag(suspect);
         }
 
-        // The manager waits by the door and gives hints (for a price).
+        // Manager (By The Door)
         WorldKit.Box("Door", new Vector3(4.5f, 1.05f, -4.95f), new Vector3(1.1f, 2.1f, 0.1f), WorldKit.Paint(new Color(0.35f, 0.25f, 0.18f)), room);
         Vector3 managerSpot = new Vector3(5.4f, 0, -3.5f);
         GameObject manager = CreatePerson("Manager", managerSpot, new Vector3(-1, 0, 1), new Color(0.85f, 0.85f, 0.85f), room);
@@ -666,14 +629,14 @@ public class InterrogationLevel : MonoBehaviour
         ask.onUse = AskManagerForHint;
         managerTag = WorldKit.Label("MANAGER\n(ask for hints)", managerSpot + Vector3.up * 2.15f, Vector3.forward, 0.12f, GameUI.Yellow, room);
 
-        // Warm office lights.
+        // Lights
         Color warm = new Color(1f, 0.93f, 0.8f);
         WorldKit.PointLight(new Vector3(-3.5f, 2.7f, 0.5f), warm, 1.3f, 10f, room, true);
         WorldKit.PointLight(new Vector3(3.5f, 2.7f, 0.5f), warm, 1.3f, 10f, room, true);
         WorldKit.PointLight(new Vector3(0, 2.7f, -3f), warm, 1f, 8f, room, true);
         WorldKit.PointLight(new Vector3(0, 2.7f, 3.2f), warm, 1f, 8f, room, true);
 
-        // Office props (only if their slots are filled in the Inspector).
+        // Office Props
         WorldKit.Prop(waterDispenser, new Vector3(-6.4f, 0, -4.2f), Vector3.right, room);
         WorldKit.Prop(vendingMachine, new Vector3(6.4f, 0, 1f), Vector3.left, room);
         WorldKit.Prop(plant, new Vector3(-6.3f, 0, 4.3f), Vector3.right, room);
@@ -681,7 +644,6 @@ public class InterrogationLevel : MonoBehaviour
         WorldKit.Prop(plant, new Vector3(6.4f, 0, -4.4f), Vector3.left, room);
     }
 
-    // A whiteboard on the west wall with the evidence pinned to it. Accuse from here.
     void BuildEvidenceBoard(Transform room)
     {
         Vector3 center = new Vector3(-6.93f, 1.55f, 0f);
@@ -692,22 +654,20 @@ public class InterrogationLevel : MonoBehaviour
         accuse.prompt = "Make your accusation";
         accuse.onUse = OpenEvidenceBoard;
 
-        Vector3 west = Vector3.left; // the player reads the board looking west
+        Vector3 west = Vector3.left;
         WorldKit.Label("EVIDENCE BOARD", center + new Vector3(0.1f, 0.95f, 0), west, 0.16f, GameUI.Red, room);
 
-        // Six "papers" pinned to the board, one per piece of evidence.
         Material paper = WorldKit.Paint(new Color(1f, 0.97f, 0.8f));
         for (int i = 0; i < evidence.Count; i++)
         {
-            float z = 0.8f - (i % 3) * 0.8f; // three columns...
-            float y = i < 3 ? 0.3f : -0.28f;  // ...two rows
+            float z = 0.8f - (i % 3) * 0.8f;
+            float y = i < 3 ? 0.3f : -0.28f;
             Vector3 spot = center + new Vector3(0.04f, y, z);
             WorldKit.Decoration("Paper", spot, new Vector3(0.01f, 0.4f, 0.62f), paper, room);
             WorldKit.Label(evidence[i].name, spot + new Vector3(0.02f, 0, 0), west, 0.065f, new Color(0.15f, 0.15f, 0.2f), room);
         }
     }
 
-    // A person standing on the floor: the office character model if we have it, otherwise a capsule.
     GameObject CreatePerson(string name, Vector3 floorSpot, Vector3 facing, Color tint, Transform parent)
     {
         GameObject person;
@@ -721,7 +681,6 @@ public class InterrogationLevel : MonoBehaviour
             if (idleAnimation != null) animator.runtimeAnimatorController = idleAnimation;
             animator.applyRootMotion = false;
 
-            // Tint their clothes a little so the suspects are easy to tell apart.
             foreach (Renderer part in person.GetComponentsInChildren<Renderer>())
                 foreach (Material material in part.materials)
                     material.color = Color.Lerp(Color.white, tint, 0.3f);
@@ -733,7 +692,7 @@ public class InterrogationLevel : MonoBehaviour
         }
         else
         {
-            person = GameObject.CreatePrimitive(PrimitiveType.Capsule); // already has a collider
+            person = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             person.transform.position = floorSpot + Vector3.up;
             person.transform.rotation = Quaternion.LookRotation(facing);
             person.GetComponent<Renderer>().sharedMaterial = WorldKit.Paint(tint);
@@ -744,10 +703,6 @@ public class InterrogationLevel : MonoBehaviour
         return person;
     }
 
-    // ==================================================================
-    // Little things that update every frame
-    // ==================================================================
-
     void UpdateNameTag(Suspect suspect)
     {
         string status = suspect.ruledOut ? "INNOCENT" : (suspect.questioned ? "questioned" : "[E] question");
@@ -755,7 +710,6 @@ public class InterrogationLevel : MonoBehaviour
         suspect.nameTag.color = suspect.ruledOut ? GameUI.Green : (suspect.questioned ? GameUI.Grey : Color.white);
     }
 
-    // Floating name tags always turn to face the player so they're readable from anywhere.
     void TurnNameTagsToPlayer()
     {
         if (playerEyes == null) return;

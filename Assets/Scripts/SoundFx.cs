@@ -1,12 +1,5 @@
 using UnityEngine;
 
-// Little sound effects made from pure tones, so the game needs no audio files.
-//
-//   SoundFx.Tick();      // countdown tick
-//   SoundFx.Success();   // puzzle solved
-//
-// Want real sounds instead? Replace the body of any method with
-// Source.PlayOneShot(yourAudioClip).
 public static class SoundFx
 {
     const int SampleRate = 44100;
@@ -23,9 +16,6 @@ public static class SoundFx
     public static void Victory()    { Play(ref victory, "Victory", () => Melody(new float[] { 523, 659, 784, 1047, 784, 1047 }, 0.14f), 0.9f); }
     public static void Defeat()     { Play(ref defeat, "Defeat", () => Melody(new float[] { 392, 330, 262, 196 }, 0.25f), 0.9f); }
 
-    // ---- how the sounds are made ----
-
-    // Every scene gets its own invisible speaker the first time a sound plays.
     static AudioSource Source
     {
         get
@@ -34,13 +24,12 @@ public static class SoundFx
             {
                 source = new GameObject("Sound FX").AddComponent<AudioSource>();
                 source.playOnAwake = false;
-                source.spatialBlend = 0f; // 2D: same volume wherever the player stands
+                source.spatialBlend = 0f;
             }
             return source;
         }
     }
 
-    // Builds the clip the first time it's needed, then just plays it.
     static void Play(ref AudioClip clip, string name, System.Func<float[]> makeSamples, float volume)
     {
         if (clip == null)
@@ -52,7 +41,6 @@ public static class SoundFx
         Source.PlayOneShot(clip, volume);
     }
 
-    // A single tone that slides from startHz to endHz. Square waves sound harsher (alarms, errors).
     static float[] Tone(float seconds, float startHz, float endHz, bool square, float loudness)
     {
         int count = Mathf.CeilToInt(SampleRate * seconds);
@@ -67,14 +55,12 @@ public static class SoundFx
             float wave = Mathf.Sin(phase);
             if (square) wave = Mathf.Sign(wave);
 
-            // Fade in and out very quickly so the sound doesn't "click".
             float fade = Mathf.Min(1f, progress * 40f) * Mathf.Min(1f, (1f - progress) * 8f);
             samples[i] = wave * fade * loudness;
         }
         return samples;
     }
 
-    // Several short tones one after another.
     static float[] Melody(float[] notesHz, float secondsPerNote)
     {
         int perNote = Mathf.CeilToInt(SampleRate * secondsPerNote);

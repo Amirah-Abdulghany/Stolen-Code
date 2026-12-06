@@ -1,11 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the player picked on an end screen.
 public enum EndChoice { None, PlayAgain, NextLevel, MainMenu }
 
-// Shared on-screen drawing for Levels 2 and 3 (call these from OnGUI only).
-// Keeps every window, heart counter and timer looking the same.
 public static class GameUI
 {
     public static readonly Color PanelColor = new Color(0.07f, 0.09f, 0.13f, 0.95f);
@@ -17,10 +14,6 @@ public static class GameUI
 
     static Texture2D white;
 
-    // ------------------------------------------------------------------
-    // Building blocks
-    // ------------------------------------------------------------------
-
     public static GUIStyle Style(int size, Color color, TextAnchor anchor, bool bold)
     {
         GUIStyle style = new GUIStyle(GUI.skin.label);
@@ -29,7 +22,7 @@ public static class GameUI
         style.alignment = anchor;
         style.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
         style.wordWrap = true;
-        style.richText = true; // lets us write <b>bold</b> or <color=#ff5555>red</color> in text
+        style.richText = true;
         return style;
     }
 
@@ -38,7 +31,6 @@ public static class GameUI
         GUI.Label(area, text, Style(size, color, anchor, bold));
     }
 
-    // How tall a piece of text will be when wrapped inside the given width.
     public static float TextHeight(string text, int size, float width)
     {
         return Style(size, Color.white, TextAnchor.UpperLeft, false).CalcHeight(new GUIContent(text), width);
@@ -57,7 +49,6 @@ public static class GameUI
         return pressed;
     }
 
-    // A plain coloured rectangle.
     public static void Fill(Rect area, Color color)
     {
         if (white == null)
@@ -72,7 +63,6 @@ public static class GameUI
         GUI.color = old;
     }
 
-    // A dark window with a thin coloured line on top.
     public static void Panel(Rect area, Color accent)
     {
         Fill(area, PanelColor);
@@ -85,10 +75,6 @@ public static class GameUI
         height = Mathf.Min(height, Screen.height - 20);
         return new Rect((Screen.width - width) / 2, (Screen.height - height) / 2, width, height);
     }
-
-    // ------------------------------------------------------------------
-    // HUD pieces
-    // ------------------------------------------------------------------
 
     public static void Hearts(int current, int max)
     {
@@ -110,7 +96,6 @@ public static class GameUI
         Text(new Rect(area.x + 12, area.y + 10, width - 24, height - 10), text, 16, Color.white);
     }
 
-    // The big countdown at the top. Flashes red when time is running low.
     public static void Countdown(string label, GameTimer timer)
     {
         bool low = timer.IsRunningLow;
@@ -122,7 +107,6 @@ public static class GameUI
         Text(new Rect(area.x, area.y + 26, area.width, 50), timer.Display, 38, low ? Red : Color.white, TextAnchor.UpperCenter, true);
     }
 
-    // A red glow over the whole screen. strength 0 = invisible, 1 = very red.
     public static void RedPulse(float strength)
     {
         if (strength <= 0) return;
@@ -134,17 +118,12 @@ public static class GameUI
         Text(new Rect(Screen.width / 2 - 15, Screen.height / 2 - 15, 30, 30), "+", 26, Color.white, TextAnchor.MiddleCenter, true);
     }
 
-    // "[E] Hack terminal" under the crosshair.
     public static void Prompt(string text)
     {
         Rect area = new Rect(Screen.width / 2 - 230, Screen.height / 2 + 40, 460, 42);
         Fill(area, PanelColor);
         Text(area, text, 18, Yellow, TextAnchor.MiddleCenter, true);
     }
-
-    // ------------------------------------------------------------------
-    // Short messages ("Channel cut! +10s") that fade away on their own
-    // ------------------------------------------------------------------
 
     static string toastText = "";
     static Color toastColor = Color.white;
@@ -173,10 +152,6 @@ public static class GameUI
         Text(new Rect(area.x + 15, area.y + 10, width - 30, height - 10), toastText, 20, toastColor, TextAnchor.UpperCenter, true);
     }
 
-    // ------------------------------------------------------------------
-    // Notebook (Tab) and end screens
-    // ------------------------------------------------------------------
-
     public static void Notebook(string title, List<string> entries)
     {
         float width = Mathf.Min(620, Screen.width - 40);
@@ -202,7 +177,6 @@ public static class GameUI
         }
     }
 
-    // Returns what the player clicked (or EndChoice.None while they're still reading).
     public static EndChoice EndScreen(string title, string message, Color titleColor, bool offerNextLevel)
     {
         float width = 640;

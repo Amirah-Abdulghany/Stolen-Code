@@ -1,26 +1,16 @@
 using UnityEngine;
 
-// A countdown timer you can reuse in any level.
-//
-//   GameTimer timer = gameObject.AddComponent<GameTimer>();
-//   timer.OnTimeUp += LoseTheLevel;      // what happens at 00:00
-//   timer.StartTimer(180);               // 3 minutes
-//
-// It only counts down while it is running, so pause it during
-// briefings and end screens. Show it on screen with timer.Display ("02:45").
 public class GameTimer : MonoBehaviour
 {
-    [Tooltip("When this many seconds are left, the timer is 'running low' (turns red, starts beeping).")]
+    [Tooltip("Seconds left when the timer turns red")]
     public float warningSeconds = 30f;
 
     public float TimeLeft { get; private set; }
     public float StartingTime { get; private set; }
     public bool IsRunning { get; private set; }
 
-    // Fires once, when the timer reaches zero.
     public event System.Action OnTimeUp;
 
-    // Fires every time a whole second passes. Gives the seconds left (e.g. 29, 28, 27...).
     public event System.Action<int> OnSecondPassed;
 
     bool finished;
@@ -44,14 +34,12 @@ public class GameTimer : MonoBehaviour
             IsRunning = true;
     }
 
-    // Give the player some time back (never more than the timer started with).
     public void AddTime(float seconds)
     {
         if (finished) return;
         TimeLeft = Mathf.Min(TimeLeft + seconds, StartingTime);
     }
 
-    // Take time away, e.g. as a penalty for a wrong answer.
     public void RemoveTime(float seconds)
     {
         if (finished) return;
@@ -65,7 +53,6 @@ public class GameTimer : MonoBehaviour
         get { return TimeLeft <= warningSeconds; }
     }
 
-    // 0 when the timer starts, 1 when the time is up. Handy for progress bars.
     public float FractionUsed
     {
         get
@@ -75,13 +62,11 @@ public class GameTimer : MonoBehaviour
         }
     }
 
-    // The time left as text, like "02:45".
     public string Display
     {
         get { return Format(TimeLeft); }
     }
 
-    // Any number of seconds as "mm:ss" (165 -> "02:45").
     public static string Format(float seconds)
     {
         int whole = Mathf.CeilToInt(Mathf.Max(seconds, 0));

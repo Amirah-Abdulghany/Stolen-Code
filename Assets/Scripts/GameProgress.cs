@@ -1,14 +1,10 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Remembers which levels the player has unlocked (saved on the computer with PlayerPrefs)
-// and loads levels by number. Finish Level 1 to unlock Level 2, and so on.
 public static class GameProgress
 {
-    // One scene per level, in order. Every scene here must also be in File > Build Settings.
     static readonly string[] levelScenes = { "SampleScene", "Level2", "Level3" };
 
-    // Level 1's scene opens with the main menu, so "main menu" just means loading it.
     const string MainMenuScene = "SampleScene";
     const string SaveKey = "StolenCode_HighestUnlockedLevel";
 
@@ -34,7 +30,6 @@ public static class GameProgress
         PlayerPrefs.Save();
     }
 
-    // Shortcut for testing (there's a button for it in the Level Select menu, in the Editor only).
     public static void UnlockAll()
     {
         Unlock(LevelCount);
