@@ -94,7 +94,10 @@ public static class WorldKit
         return prop;
     }
 
-    public static Light PointLight(Vector3 position, Color color, float intensity, float range, Transform parent)
+    // mainLight = true for the room's main lights: they are always drawn in full detail.
+    // (Unity only draws a few lights per object in full detail; without this, the pulsing
+    // alarm lights can push the room lights out and make them flicker.)
+    public static Light PointLight(Vector3 position, Color color, float intensity, float range, Transform parent, bool mainLight = false)
     {
         GameObject lamp = new GameObject("Light");
         lamp.transform.SetParent(parent, false);
@@ -106,6 +109,7 @@ public static class WorldKit
         light.intensity = intensity;
         light.range = range;
         light.shadows = LightShadows.None;
+        light.renderMode = mainLight ? LightRenderMode.ForcePixel : LightRenderMode.Auto;
         return light;
     }
 

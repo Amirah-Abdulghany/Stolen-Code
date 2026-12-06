@@ -3,8 +3,9 @@ using UnityEngine;
 
 // LEVEL 3 - EXPOSING THE TRAITOR
 //
-// Security sealed the building. Four senior engineers were still inside, and one of
-// them stole the code. Their lawyer arrives in 4 minutes; after that, nobody talks.
+// Security sealed the building with three senior engineers inside, and the manager called
+// back Karim, the IT admin whose account ran the upload. One of these four stole the code.
+// Their lawyer arrives in 4 minutes; after that, nobody talks.
 //
 //   1. Question all four suspects (each statement goes into the case file, [Tab]).
 //   2. Compare the statements with the evidence from Levels 1 and 2.
@@ -52,7 +53,7 @@ public class InterrogationLevel : MonoBehaviour
         public TextMesh nameTag;
     }
 
-    class Evidence
+    class EvidenceItem
     {
         public string name;
         public string detail;
@@ -63,9 +64,9 @@ public class InterrogationLevel : MonoBehaviour
     Stage stage = Stage.Briefing;
 
     readonly List<Suspect> suspects = new List<Suspect>();
-    readonly List<Evidence> evidence = new List<Evidence>();
+    readonly List<EvidenceItem> evidence = new List<EvidenceItem>();
     Suspect traitor;
-    Evidence proof;
+    EvidenceItem proof;
     string[] managerHints;
     int nextHint;
 
@@ -96,12 +97,14 @@ public class InterrogationLevel : MonoBehaviour
             tint = new Color(0.35f, 0.55f, 1f),
             lines = new string[]
             {
-                "Yes, the upload used MY admin account. I know how that looks.",
-                "But I went home at six! I was at my daughter's school play all evening.",
+                "You pulled me out of my daughter's school play for THIS?",
+                "Yes, the upload used MY admin account. I know how that looks. But I went home at six!",
                 "My password... I kept it on a sticky note under my keyboard. Anyone could have taken it. I know, I know."
             },
-            statement = "KARIM (IT Admin): \"I left at 6 PM. Someone stole my password from the sticky note under my keyboard.\"",
-            whyInnocent = "Karim is innocent. The GATE LOG shows he left at 18:04 and never came back. Someone used his password to frame him."
+            statement = "KARIM (IT Admin): \"I left at 6 PM and only came back when the manager called me. " +
+                        "Someone stole my password from the sticky note under my keyboard.\"",
+            whyInnocent = "Karim is innocent. The GATE LOG shows he badged out at 18:04 and was gone when the upload started. " +
+                          "Someone used his password to frame him."
         });
 
         suspects.Add(new Suspect
@@ -150,38 +153,39 @@ public class InterrogationLevel : MonoBehaviour
         });
 
         // Evidence from Level 1 ...
-        evidence.Add(new Evidence
+        evidence.Add(new EvidenceItem
         {
             name = "USB Drive",
             detail = "Level 1: found on the manager's desk. It holds a full copy of our source code.",
             traitorReaction = "Youssef laughs: \"A USB drive? Everyone in this building has one.\""
         });
-        evidence.Add(new Evidence
+        evidence.Add(new EvidenceItem
         {
             name = "Client Email",
             detail = "Level 1: a client says NovaByte's new product looks identical to ours.",
             traitorReaction = "Youssef shrugs: \"So NovaByte copied us. That doesn't mean I helped them.\""
         });
-        evidence.Add(new Evidence
+        evidence.Add(new EvidenceItem
         {
             name = "Changelog File",
             detail = "Level 1: the code was copied BEFORE the official release, so it was an insider.",
             traitorReaction = "Youssef: \"An insider, sure. There are four of us in this room. Why me?\""
         });
         // ... and from Level 2 (the same clues the terminals gave).
-        evidence.Add(new Evidence
+        evidence.Add(new EvidenceItem
         {
             name = "Upload Process",
             detail = "Level 2: the upload was started at 23:55 with IT admin Karim Nabil's account.",
             traitorReaction = "Youssef points at Karim: \"That's HIS account, not mine!\""
         });
-        evidence.Add(new Evidence
+        evidence.Add(new EvidenceItem
         {
             name = "Gate Access Log",
-            detail = "Level 2: Karim left at 18:04 and never came back. Omar, Youssef and Hany stayed after midnight.",
+            detail = "Level 2: Karim badged out at 18:04 and was away until the manager called him back. " +
+                     "Omar, Youssef and Hany never left the building.",
             traitorReaction = "Youssef: \"So I stayed late. So did Omar and Hany.\""
         });
-        evidence.Add(new Evidence
+        evidence.Add(new EvidenceItem
         {
             name = "Camera Archive",
             detail = "Level 2, 23:50: Omar in the kitchen. Hany in the print room. Meeting Room B: lights off, nobody inside. " +
@@ -194,7 +198,7 @@ public class InterrogationLevel : MonoBehaviour
 
         managerHints = new string[]
         {
-            "The upload used Karim's account... but was Karim even in the building? Look at the Gate Access Log.",
+            "The upload used Karim's account... but where was Karim at 23:55? Look at the Gate Access Log.",
             "Each of them told you where they were around midnight. The Camera Archive saw almost all of those places.",
             "Youssef says he was in Meeting Room B. What did the cameras see in Meeting Room B at 23:50?"
         };
@@ -224,8 +228,9 @@ public class InterrogationLevel : MonoBehaviour
         {
             "Detective! The upload is dead. You did it.",
             "But the traitor is still in this building. Security sealed every exit when the alarm went off.",
-            "Four senior engineers were still here tonight. One of them sold us out.",
-            "I never saw his face. The glass room locks were triggered remotely, from the security server.",
+            "Three senior engineers were still inside: Omar, Youssef and Hany.",
+            "And I called Karim, our IT admin, back in. The upload ran on his account, so he has some explaining to do.",
+            "One of these four sold us out. I never saw his face: the glass room locks were triggered remotely, from the security server.",
             "Their lawyer arrives in " + Mathf.RoundToInt(timeLimit / 60f) + " minutes. After that, nobody talks.",
             "Question all four. Check your case file [Tab]. When you're sure, make your accusation at the evidence board.",
             "And Detective... every wrong accusation costs us. Be sure."
@@ -362,7 +367,7 @@ public class InterrogationLevel : MonoBehaviour
     }
 
     // The verdict: right person AND the evidence that proves it?
-    void Accuse(Suspect suspect, Evidence shown)
+    void Accuse(Suspect suspect, EvidenceItem shown)
     {
         CloseEvidenceBoard();
 
@@ -495,7 +500,7 @@ public class InterrogationLevel : MonoBehaviour
     List<string> CaseFileEntries()
     {
         List<string> entries = new List<string>();
-        foreach (Evidence item in evidence)
+        foreach (EvidenceItem item in evidence)
             entries.Add("<b>" + item.name + "</b>: " + item.detail);
         foreach (Suspect suspect in suspects)
             if (suspect.questioned)
@@ -563,9 +568,9 @@ public class InterrogationLevel : MonoBehaviour
             GameUI.Text(new Rect(x, y + 42, inner, 60), "Their statement:  " + chosenSuspect.statement, 16, GameUI.Cyan);
             y += 110;
 
-            foreach (Evidence item in evidence)
+            foreach (EvidenceItem item in evidence)
             {
-                Evidence shown = item;
+                EvidenceItem shown = item;
                 if (GameUI.Button(new Rect(x, y, inner, rowHeight), "<b>" + item.name + "</b>\n<size=13>" + item.detail + "</size>", 16))
                 {
                     Accuse(chosenSuspect, shown);
@@ -663,10 +668,10 @@ public class InterrogationLevel : MonoBehaviour
 
         // Warm office lights.
         Color warm = new Color(1f, 0.93f, 0.8f);
-        WorldKit.PointLight(new Vector3(-3.5f, 2.7f, 0.5f), warm, 1.3f, 10f, room);
-        WorldKit.PointLight(new Vector3(3.5f, 2.7f, 0.5f), warm, 1.3f, 10f, room);
-        WorldKit.PointLight(new Vector3(0, 2.7f, -3f), warm, 1f, 8f, room);
-        WorldKit.PointLight(new Vector3(0, 2.7f, 3.2f), warm, 1f, 8f, room);
+        WorldKit.PointLight(new Vector3(-3.5f, 2.7f, 0.5f), warm, 1.3f, 10f, room, true);
+        WorldKit.PointLight(new Vector3(3.5f, 2.7f, 0.5f), warm, 1.3f, 10f, room, true);
+        WorldKit.PointLight(new Vector3(0, 2.7f, -3f), warm, 1f, 8f, room, true);
+        WorldKit.PointLight(new Vector3(0, 2.7f, 3.2f), warm, 1f, 8f, room, true);
 
         // Office props (only if their slots are filled in the Inspector).
         WorldKit.Prop(waterDispenser, new Vector3(-6.4f, 0, -4.2f), Vector3.right, room);

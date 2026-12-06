@@ -37,7 +37,8 @@ public class Interactor : MonoBehaviour
                 LookingAt = thing;
         }
 
-        if (LookingAt != null && Input.GetKeyDown(KeyCode.E) && LookingAt.onUse != null)
+        bool justClosedAWindow = Time.frameCount == PlayerLock.ReleasedOnFrame;
+        if (LookingAt != null && Input.GetKeyDown(KeyCode.E) && !justClosedAWindow && LookingAt.onUse != null)
             LookingAt.onUse();
     }
 

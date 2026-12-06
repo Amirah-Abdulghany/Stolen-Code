@@ -11,6 +11,10 @@ public static class PlayerLock
         get { return PlayerInteraction.inDialogue; }
     }
 
+    // The frame the player was last released. The E press that closes a window must not
+    // also re-open it in the same frame, so the Interactor ignores E on this frame.
+    public static int ReleasedOnFrame { get; private set; }
+
     // Stop walking/looking around and show the mouse so the player can click buttons.
     public static void Freeze()
     {
@@ -23,6 +27,7 @@ public static class PlayerLock
     public static void Release()
     {
         PlayerInteraction.inDialogue = false;
+        ReleasedOnFrame = Time.frameCount;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }

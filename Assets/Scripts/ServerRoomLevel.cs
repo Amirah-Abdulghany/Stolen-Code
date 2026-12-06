@@ -3,7 +3,7 @@ using UnityEngine;
 
 // LEVEL 2 - SERVER ROOM INFILTRATION
 //
-// The traitor escaped through the fire exit, but he left an upload running: our
+// The traitor slipped out through the fire exit, but he left an upload running: our
 // source code is being sent to the rival company, NovaByte. The player has 3 minutes
 // to hack 3 terminals and cut the upload before it reaches 100%.
 //
@@ -258,8 +258,9 @@ public class ServerRoomLevel : MonoBehaviour
 
         endTitle = "UPLOAD STOPPED!";
         endMessage = "You cut all three channels at " + stoppedAtPercent + "%. NovaByte got nothing.\n\n" +
-                     "But the camera archive shows the thief never left the building...\n" +
-                     "Security has sealed every exit. The clues from these terminals will expose him in Level 3.";
+                     "The fire exit only leads to the stairwell, and nobody has badged out of the building since.\n" +
+                     "The thief is still inside. Security has sealed every exit.\n" +
+                     "The clues from these terminals will expose him in Level 3.";
     }
 
     void LoseLevel(string title, string message)
@@ -340,7 +341,7 @@ public class ServerRoomLevel : MonoBehaviour
     void DrawBriefing()
     {
         string text =
-            "The traitor ran up to the server room... and escaped through the fire exit.\n" +
+            "The traitor ran up to the server room... then slipped out through the fire exit into the stairwell.\n" +
             "But he left an upload running. It is sending <b>our source code</b> to the rival company, NovaByte.\n\n" +
             "<b>Stop it before it reaches 100%.</b>\n\n" +
             "•  Find the <b>3 terminals</b> and hack them. Each one cuts an upload channel (+" + terminalBonus + "s).\n" +
@@ -408,8 +409,8 @@ public class ServerRoomLevel : MonoBehaviour
         puzzle.answer = "45";
         puzzle.wrongMessage = "ACCESS DENIED. The firewall noticed you!";
         puzzle.hint = "Add the place values wherever there's a 1:  32 + 8 + 4 + 1";
-        puzzle.clue = "GATE LOG: Karim Nabil badged OUT at 18:04 and never came back. " +
-                      "Omar, Youssef and Hany were still inside after midnight.";
+        puzzle.clue = "GATE LOG: Karim Nabil badged OUT at 18:04 and hasn't come back. " +
+                      "Omar, Youssef and Hany never left the building.";
         return puzzle;
     }
 
@@ -486,12 +487,12 @@ public class ServerRoomLevel : MonoBehaviour
 
         // Lighting: dim blue work lights + red alarm lights that pulse.
         Color workLight = new Color(0.6f, 0.75f, 1f);
-        WorldKit.PointLight(new Vector3(0, 3f, -4f), workLight, 1.3f, 9f, room);
-        WorldKit.PointLight(new Vector3(-5f, 3f, -3.5f), workLight, 0.9f, 7f, room);
-        WorldKit.PointLight(new Vector3(5f, 3f, -3.5f), workLight, 0.9f, 7f, room);
-        WorldKit.PointLight(new Vector3(0, 3f, 1f), workLight, 0.8f, 7f, room);
-        WorldKit.PointLight(new Vector3(-5f, 3f, 4.5f), workLight, 0.9f, 7f, room);
-        WorldKit.PointLight(new Vector3(5f, 3f, 4.5f), workLight, 0.9f, 7f, room);
+        WorldKit.PointLight(new Vector3(0, 3f, -4f), workLight, 1.3f, 9f, room, true);
+        WorldKit.PointLight(new Vector3(-5f, 3f, -3.5f), workLight, 0.9f, 7f, room, true);
+        WorldKit.PointLight(new Vector3(5f, 3f, -3.5f), workLight, 0.9f, 7f, room, true);
+        WorldKit.PointLight(new Vector3(0, 3f, 1f), workLight, 0.8f, 7f, room, true);
+        WorldKit.PointLight(new Vector3(-5f, 3f, 4.5f), workLight, 0.9f, 7f, room, true);
+        WorldKit.PointLight(new Vector3(5f, 3f, 4.5f), workLight, 0.9f, 7f, room, true);
 
         Vector3[] alarmSpots = { new Vector3(-4f, 3f, 0.8f), new Vector3(4f, 3f, 0.8f), new Vector3(0, 3f, 4.5f) };
         foreach (Vector3 spot in alarmSpots)
